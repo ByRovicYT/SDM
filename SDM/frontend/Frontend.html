@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediDiag — Sistema de Diagnóstico Médico</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── Variables ── */
+    :root {
+      --bg:       #f4f0ea;
+      --surface:  #fffdf9;
+      --border:   #d6cfc4;
+      --ink:      #1a1410;
+      --ink-muted:#6b6157;
+      --accent:   #b5432a;
+      --accent-2: #2a6db5;
+      --green:    #1e7a4b;
+      --warn:     #c4860a;
+      --red:      #c41a1a;
+      --shadow:   0 2px 12px rgba(26,20,16,.09);
+      --radius:   14px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 2rem 1rem 4rem;
+    }
+
+    /* ── Layout ── */
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    /* ── Header ── */
+    header {
+      display: flex;
+      align-items: flex-end;
+      gap: 1.2rem;
+      padding-bottom: 1.8rem;
+      border-bottom: 2px solid var(--ink);
+      margin-bottom: 2.4rem;
+    }
+    .logo-mark {
+      width: 52px; height: 52px;
+      background: var(--accent);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .logo-mark svg { width: 28px; height: 28px; fill: #fff; }
+
+    .header-text h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(1.7rem, 4vw, 2.4rem);
+      letter-spacing: -.02em;
+      line-height: 1;
+    }
+    .header-text p {
+      font-size: .85rem;
+      color: var(--ink-muted);
+      margin-top: .3rem;
+      font-weight: 300;
+      font-style: italic;
+    }
+    .badge {
+      margin-left: auto;
+      font-size: .7rem;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1.5px solid var(--accent);
+      padding: .3rem .7rem;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+
+    /* ── Main grid ── */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.4rem;
+      align-items: start;
+    }
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.6rem;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.05rem;
+      letter-spacing: -.01em;
+      margin-bottom: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    .card-title .dot {
+      width: 8px; height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ── Symptom groups ── */
+    .group { margin-bottom: 1.1rem; }
+    .group-label {
+      font-size: .68rem;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: .55rem;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .45rem;
+    }
+    .chip input[type="checkbox"] { display: none; }
+    .chip label {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      font-size: .82rem;
+      font-weight: 400;
+      padding: .38rem .75rem;
+      border: 1.5px solid var(--border);
+      border-radius: 99px;
+      cursor: pointer;
+      color: var(--ink-muted);
+      transition: all .18s ease;
+      user-select: none;
+    }
+    .chip label:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .chip input:checked + label {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 500;
+    }
+    .chip label .icon { font-size: .9em; }
+
+    /* ── Selected counter ── */
+    .counter {
+      font-size: .78rem;
+      color: var(--ink-muted);
+      margin-top: 1rem;
+    }
+    .counter strong { color: var(--ink); }
+
+    /* ── Consult button ── */
+    .btn-consult {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .6rem;
+      width: 100%;
+      margin-top: 1.4rem;
+      padding: .9rem 1.5rem;
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .92rem;
+      font-weight: 600;
+      letter-spacing: .02em;
+      cursor: pointer;
+      transition: background .18s, transform .1s;
+    }
+    .btn-consult:hover { background: var(--accent); }
+    .btn-consult:active { transform: scale(.98); }
+    .btn-consult:disabled {
+      background: var(--border);
+      color: var(--ink-muted);
+      cursor: not-allowed;
+    }
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      display: none;
+    }
+    .btn-consult.loading .spinner { display: block; }
+    .btn-consult.loading .btn-text { opacity: .6; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Result card ── */
+    .result-card {
+      grid-column: 1 / -1;
+      display: none;
+      animation: fadeUp .35s ease both;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .result-card.visible { display: block; }
+
+    .result-inner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .result-header {
+      padding: 1rem 1.6rem;
+      display: flex;
+      align-items: center;
+      gap: .8rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .result-header .severity-dot {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .severity-low  .severity-dot { background: var(--green); }
+    .severity-mid  .severity-dot { background: var(--warn);  }
+    .severity-high .severity-dot { background: var(--red);   }
+
+    .result-header h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.35rem;
+      letter-spacing: -.01em;
+      flex: 1;
+    }
+    .severity-tag {
+      font-size: .68rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: .25rem .6rem;
+      border-radius: 99px;
+    }
+    .severity-low  .severity-tag { background: #d4f0e3; color: var(--green); }
+    .severity-mid  .severity-tag { background: #fce9c4; color: var(--warn);  }
+    .severity-high .severity-tag { background: #f5d0d0; color: var(--red);   }
+
+    .result-body { padding: 1.4rem 1.6rem; }
+    .result-label {
+      font-size: .7rem;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: .5rem;
+    }
+    .result-rec {
+      font-size: .94rem;
+      line-height: 1.65;
+      color: var(--ink);
+    }
+
+    .result-footer {
+      padding: .8rem 1.6rem;
+      background: #f7f3ed;
+      border-top: 1px solid var(--border);
+      font-size: .75rem;
+      color: var(--ink-muted);
+      font-style: italic;
+    }
+
+    /* ── Error ── */
+    .error-msg {
+      display: none;
+      padding: .8rem 1rem;
+      background: #f5d0d0;
+      color: var(--red);
+      border-radius: 8px;
+      font-size: .82rem;
+      margin-top: 1rem;
+    }
+    .error-msg.visible { display: block; }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      margin-top: 3rem;
+      font-size: .75rem;
+      color: var(--ink-muted);
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+      </svg>
+    </div>
+    <div class="header-text">
+      <h1>MediDiag</h1>
+      <p>Sistema de diagnóstico médico orientativo</p>
+    </div>
+    <span class="badge">Haskell + Servant</span>
+  </header>
+
+  <!-- MAIN GRID -->
+  <div class="grid">
+
+    <!-- SÍNTOMAS CARD -->
+    <div class="card" style="grid-column: 1 / -1;">
+      <div class="card-title"><span class="dot"></span> Seleccione sus síntomas</div>
+
+      <!-- Grupo: Generales -->
+      <div class="group">
+        <div class="group-label">Generales</div>
+        <div class="chips">
+          <div class="chip"><input type="checkbox" id="fiebre" value="fiebre"><label for="fiebre"><span class="icon">🌡️</span>Fiebre</label></div>
+          <div class="chip"><input type="checkbox" id="fatiga" value="fatiga"><label for="fatiga"><span class="icon">😴</span>Fatiga</label></div>
+          <div class="chip"><input type="checkbox" id="mareo" value="mareo"><label for="mareo"><span class="icon">💫</span>Mareo</label></div>
+          <div class="chip"><input type="checkbox" id="sed" value="sed excesiva"><label for="sed"><span class="icon">💧</span>Sed excesiva</label></div>
+        </div>
+      </div>
+
+      <!-- Grupo: Respiratorio -->
+      <div class="group">
+        <div class="group-label">Respiratorio</div>
+        <div class="chips">
+          <div class="chip"><input type="checkbox" id="tos" value="tos"><label for="tos"><span class="icon">🫁</span>Tos</label></div>
+          <div class="chip"><input type="checkbox" id="disp" value="dificultad para respirar"><label for="disp"><span class="icon">😮‍💨</span>Dificultad para respirar</label></div>
+          <div class="chip"><input type="checkbox" id="cong" value="congestión nasal"><label for="cong"><span class="icon">👃</span>Congestión nasal</label></div>
+          <div class="chip"><input type="checkbox" id="olf" value="pérdida del olfato"><label for="olf"><span class="icon">🌸</span>Pérdida del olfato</label></div>
+          <div class="chip"><input type="checkbox" id="estor" value="estornudos"><label for="estor"><span class="icon">🤧</span>Estornudos</label></div>
+        </div>
+      </div>
+
+      <!-- Grupo: Cabeza y neurológico -->
+      <div class="group">
+        <div class="group-label">Cabeza y neurológico</div>
+        <div class="chips">
+          <div class="chip"><input type="checkbox" id="cabeza" value="dolor de cabeza"><label for="cabeza"><span class="icon">🤕</span>Dolor de cabeza</label></div>
+          <div class="chip"><input type="checkbox" id="vision" value="visión borrosa"><label for="vision"><span class="icon">👁️</span>Visión borrosa</label></div>
+          <div class="chip"><input type="checkbox" id="zumbido" value="zumbido en oídos"><label for="zumbido"><span class="icon">👂</span>Zumbido en oídos</label></div>
+          <div class="chip"><input type="checkbox" id="hormigueo" value="hormigueo en pies"><label for="hormigueo"><span class="icon">🦶</span>Hormigueo en pies</label></div>
+        </div>
+      </div>
+
+      <!-- Grupo: Digestivo -->
+      <div class="group">
+        <div class="group-label">Digestivo</div>
+        <div class="chips">
+          <div class="chip"><input type="checkbox" id="nauseas" value="náuseas"><label for="nauseas"><span class="icon">🤢</span>Náuseas</label></div>
+          <div class="chip"><input type="checkbox" id="vomito" value="vómito"><label for="vomito"><span class="icon">🤮</span>Vómito</label></div>
+          <div class="chip"><input type="checkbox" id="diarrea" value="diarrea"><label for="diarrea"><span class="icon">🚽</span>Diarrea</label></div>
+          <div class="chip"><input type="checkbox" id="dabdominal" value="dolor abdominal"><label for="dabdominal"><span class="icon">🫃</span>Dolor abdominal</label></div>
+        </div>
+      </div>
+
+      <!-- Grupo: Piel y otros -->
+      <div class="group">
+        <div class="group-label">Piel, alergia y otros</div>
+        <div class="chips">
+          <div class="chip"><input type="checkbox" id="picazon" value="picazón"><label for="picazon"><span class="icon">😖</span>Picazón</label></div>
+          <div class="chip"><input type="checkbox" id="ojos" value="ojos llorosos"><label for="ojos"><span class="icon">😢</span>Ojos llorosos</label></div>
+          <div class="chip"><input type="checkbox" id="ardor" value="ardor al orinar"><label for="ardor"><span class="icon">🔥</span>Ardor al orinar</label></div>
+          <div class="chip"><input type="checkbox" id="pecho" value="dolor en el pecho"><label for="pecho"><span class="icon">💔</span>Dolor en el pecho</label></div>
+          <div class="chip"><input type="checkbox" id="brazo" value="dolor en brazo izquierdo"><label for="brazo"><span class="icon">💪</span>Dolor en brazo izquierdo</label></div>
+        </div>
+      </div>
+
+      <div class="counter">Síntomas seleccionados: <strong id="count">0</strong></div>
+
+      <button class="btn-consult" id="btnConsultar" onclick="consultar()">
+        <div class="spinner"></div>
+        <span class="btn-text">Consultar diagnóstico</span>
+      </button>
+
+      <div class="error-msg" id="errorMsg"></div>
+    </div><!-- /card -->
+
+    <!-- RESULT CARD -->
+    <div class="result-card" id="resultCard">
+      <div class="result-inner" id="resultInner">
+        <div class="result-header">
+          <div class="severity-dot"></div>
+          <h2 id="resDiag">—</h2>
+          <span class="severity-tag" id="resSeverity">—</span>
+        </div>
+        <div class="result-body">
+          <div class="result-label">Recomendación médica</div>
+          <p class="result-rec" id="resRec">—</p>
+        </div>
+        <div class="result-footer">
+          ⚠️ Este sistema es orientativo y no reemplaza la consulta con un profesional de la salud.
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /grid -->
+
+  <footer>
+    MediDiag · Backend: Haskell + Servant · Frontend: HTML / CSS / JS · Puerto 8080
+  </footer>
+</div>
+
+<script>
+  // ── Contador de síntomas seleccionados ──
+  document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+    cb.addEventListener('change', () => {
+      const n = document.querySelectorAll('input[type="checkbox"]:checked').length;
+      document.getElementById('count').textContent = n;
+    });
+  });
+
+  // ── Clasificador de severidad (client-side, cosmético) ──
+  function calcSeverity(diag) {
+    const high = ['INFARTO', 'EMERGENCIA', 'neumonía', 'neumonía', 'NEUMONÍA', 'hipertensiva', 'respiratoria'];
+    const mid  = ['COVID', 'diabetes', 'Gastroenteritis', 'Deshidratación', 'Posible'];
+    const d = diag.toUpperCase();
+    if (high.some(w => d.includes(w.toUpperCase()))) return 'high';
+    if (mid.some(w => d.includes(w.toUpperCase()))) return 'mid';
+    return 'low';
+  }
+
+  const severityLabels = { low: 'Leve', mid: 'Moderado', high: '⚠ Urgente' };
+
+  // ── Consulta al backend ──
+  async function consultar() {
+    const checkboxes = document.querySelectorAll('input[type="checkbox"]:checked');
+    const sintomas   = Array.from(checkboxes).map(cb => cb.value);
+
+    const btn      = document.getElementById('btnConsultar');
+    const errorMsg = document.getElementById('errorMsg');
+
+    // Limpiar estado previo
+    errorMsg.classList.remove('visible');
+
+    // Animación de carga
+    btn.classList.add('loading');
+    btn.disabled = true;
+
+    try {
+      const resp = await fetch('http://localhost:8080/consulta', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ sintomas })
+      });
+
+      if (!resp.ok) throw new Error(`Error HTTP ${resp.status}`);
+
+      const data = await resp.json();
+
+      // Poblar resultado
+      const sev = calcSeverity(data.diagnostico);
+      const card = document.getElementById('resultCard');
+      const inner = document.getElementById('resultInner');
+
+      document.getElementById('resDiag').textContent = data.diagnostico;
+      document.getElementById('resRec').textContent  = data.recomendacion;
+      document.getElementById('resSeverity').textContent = severityLabels[sev];
+
+      // Quitar clases de severidad previas
+      inner.classList.remove('severity-low', 'severity-mid', 'severity-high');
+      inner.classList.add(`severity-${sev}`);
+
+      card.classList.add('visible');
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+    } catch (err) {
+      errorMsg.textContent = `No se pudo conectar al backend. Asegúrese de que esté corriendo en http://localhost:8080. (${err.message})`;
+      errorMsg.classList.add('visible');
+    } finally {
+      btn.classList.remove('loading');
+      btn.disabled = false;
+    }
+  }
+</script>
+</body>
+</html>
